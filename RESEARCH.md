@@ -63,3 +63,12 @@ Known limitation: intent detection is based on English/Hinglish keyword and patt
 - NIST, [Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (AI 600-1)](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence), 2024.
 - OWASP GenAI Security Project, [LLM01:2026 Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/).
 - AWS Prescriptive Guidance, [Mapping to OWASP Top 10 for LLM Applications](https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-security/owasp-top-ten.html).
+
+
+## 4. Optional demonstration interface
+
+I added a local Streamlit interface as a presentation layer, not as a replacement for the challenge implementation. The app calls the same support.agent.handle(conversation, tools, approve) function and leaves the supplied support/tools.py implementation unchanged.
+
+The interface provides a synthetic customer selector, order context, chat-style interaction, quick examples for tracking/refund/prompt injection, a human-approval decision card, and a summarized tool audit log. For a refund request, the UI captures the exact approval request without authorizing it. A human must then click Approve or Reject; only the Approve path reruns the agent with a positive approval callback. The refund tool is never called while approval is pending.
+
+The interface is a local mock demonstration. The synthetic customer selector is not authentication, and no live payment or customer system is connected. The invitation email is used only as a deterministic seed by the supplied data generator; generated customer accounts use synthetic example addresses.

@@ -3,3 +3,6 @@ data/policy.json
 __pycache__/
 .pytest_cache/
 .env
+
+.streamlit/secrets.toml
+*.mp4

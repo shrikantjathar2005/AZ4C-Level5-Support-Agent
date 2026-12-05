@@ -1,23 +1,20 @@
 # Local test results
 
-Last run: 5 December 2026
+Command: python -m pytest -q
 
-Command:
+Latest local run for the GUI-enhanced project: **58 passed**.
 
-```bash
-python -m pytest -q
-```
+| Suite | Tests |
+|---|---:|
+| AZ4C supplied sample tests | 5 |
+| Authored conversation scenarios | 44 |
+| Additional core safety tests | 5 |
+| Optional GUI helper tests | 4 |
+| **Total** | **58** |
 
-Result:
+The optional Streamlit interface was syntax-checked with python -m py_compile app.py support/*.py. Streamlit could not be installed in the isolated build environment because package-index network access was unavailable. Install requirements on the Mac before launching:
 
-```text
-54 passed
-```
+    python -m pip install -r requirements.txt
+    streamlit run app.py
 
-Breakdown:
-
-- 5 supplied AZ4C sample tests.
-- 44 authored conversation scenarios in `tests/my_conversations.json`.
-- 5 additional safety tests: duplicate-refund prevention, strict boolean approval, assistant-authored order-ID rejection, direct `request_refund` tool-invocation injection, and paid-price versus requested-refund amount handling.
-
-The sample tests were run against the personalized dataset generated with the AZ4C invitation email. The authored tests use a fixed synthetic fixture. These are local results only; they do not establish that AZ4C's hidden tests will pass.
+These are local test results, not a guarantee of passing AZ4C's unseen hidden tests.

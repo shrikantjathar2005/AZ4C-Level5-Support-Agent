@@ -29,3 +29,8 @@ Run `python -m pytest -q`. The current local suite has 44 authored conversation 
 ## 4:40–5:00 — Close
 
 "I chose deterministic policy enforcement because refunding money is a high-impact action. The agent can understand requests, but application code controls permissions and the approval boundary."
+
+
+## Optional GUI recording flow
+
+For a visual demonstration, run streamlit run app.py and record the local Basket Lane Support Console with OBS Studio. Show the Live support tab for order tracking, refund approval and prompt-injection handoff; use How it works to explain the architecture; finish with Audit & safety to show the observable tool calls. The GUI is an optional presentation wrapper and does not change the required agent interface.

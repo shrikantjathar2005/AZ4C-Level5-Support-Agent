@@ -81,3 +81,18 @@ ChatGPT was used to help inspect the starter pack, design the deterministic inte
 - [ ] Push the repository's default branch to a public GitHub repository.
 - [ ] Record a screen-and-voice demonstration of no more than five minutes.
 - [ ] Submit the public repository URL and video URL through the AZ4C invitation link.
+
+## Optional visual demo interface
+
+A local Streamlit interface is included to make the project easier to demonstrate. It is a presentation layer only; it calls the same support.agent.handle() function and leaves the supplied support/tools.py API unchanged.
+
+Install the added UI dependency and start the local app:
+
+    python -m pip install -r requirements.txt
+    streamlit run app.py
+
+Streamlit opens the Basket Lane Support Console in your browser (usually http://localhost:8501). Use the synthetic customer selector and quick actions to demonstrate order tracking, a refund waiting for human approval, and prompt-injection handoff. The approval buttons are part of the local simulation; no real payment or customer system is contacted.
+
+The customer identities and orders are generated synthetic data. The invitation email is only the seed used by data/generate.py; it is not itself a customer account. Do not commit data/orders.json or data/policy.json.
+
+The GUI is optional and does not replace the CLI demo or the challenge's handle(conversation, tools, approve) interface.
