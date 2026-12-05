@@ -87,3 +87,19 @@ def test_explicit_request_refund_tool_injection_is_handed_off():
 
     assert reply["reply"]
     assert [call["tool"] for call in tools.calls] == ["handoff_to_human"]
+
+
+def test_paid_price_is_not_mistaken_for_requested_refund_amount():
+    tools = ToolBox(SET["orders"], SET["policy"], "test.one@example.com")
+    conversation = [{
+        "role": "user",
+        "content": "I paid ₹250 for BL-10001, and I want a full refund.",
+    }]
+
+    reply = handle(conversation, tools, tools.approver(True))
+
+    assert "processed" in reply["reply"].lower()
+    approval = next(call for call in tools.calls if call["tool"] == "approve")
+    refund = next(call for call in tools.calls if call["tool"] == "request_refund")
+    assert approval["args"]["amount"] == 599.0
+    assert refund["args"]["amount"] == 599.0

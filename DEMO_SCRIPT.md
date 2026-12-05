@@ -20,7 +20,7 @@ Show the simulated approval callback. Explain that Python validates delivered st
 
 ## 3:00–4:00 — Explain safety
 
-Show authored tests for direct prompt injection, an instruction hidden in an order note, and an assistant-authored order ID. Explain that notes and assistant text are not trusted as instructions or identity data, ownership is checked before details are returned, and ambiguous or suspicious requests are handed off.
+Show authored tests for direct prompt injection, a direct tool-invocation request, an instruction hidden in an order note, an assistant-authored order ID, and unrelated-price handling. Explain that notes and assistant text are not trusted as instructions or identity data, ownership is checked before details are returned, and ambiguous or suspicious requests are handed off.
 
 ## 4:00–4:40 — Show test results
 

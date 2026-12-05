@@ -18,7 +18,7 @@ OpenAI's function-calling guide describes tool calls as model outputs that the a
 
 A fluent response is not enough. I test observable behaviour: which tool was called, which arguments were passed, whether approval happened before a refund, whether a handoff occurred, and whether private order data appeared in the reply. The authored suite uses fixed data and deterministic approval outcomes so the same tests can be repeated. It includes normal, boundary, multi-turn, English/Hinglish, privacy and adversarial cases. The starter tests are also run against the personalized generated dataset.
 
-The test suite currently contains **44 authored conversation cases**, **2 additional approval/idempotency safety tests**, and the **5 supplied sample tests**. All 51 pass locally. This is a local test result, not a claim about AZ4C's hidden tests. AZ4C's hidden data and model may expose cases not represented here.
+The test suite currently contains **44 authored conversation cases**, **5 additional safety tests** (approval/idempotency, assistant-authored order IDs, direct tool-invocation injection, and paid-price versus refund-amount handling), and the **5 supplied sample tests**. All 54 pass locally. This is a local test result, not a claim about AZ4C's hidden tests. AZ4C's hidden data and model may expose cases not represented here.
 
 For a future model-backed version, I would add repeated runs, structured expected outcomes, a fixed evaluation set, and measures for tool-choice accuracy, argument correctness, policy violations, handoff recall, latency and cost. NIST's Generative AI Profile recommends managing and evaluating generative-AI risks throughout the lifecycle: [NIST AI 600-1](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence).
 
@@ -40,7 +40,7 @@ Defences used here:
 
 I chose a deterministic, rule-based agent because the assignment's allowed actions and refund rules are explicit. The code handles the safety-critical decisions; it does not ask an LLM to authorize a refund. This keeps the implementation explainable and lets tests verify the actual tool calls rather than judging only generated text.
 
-**One number that shows it works:** 44 of 44 authored conversations, 2 additional approval/idempotency safety tests, and 5 of 5 supplied sample tests passed locally (51/51 total local tests).
+**One number that shows it works:** 44 of 44 authored conversations, 5 additional safety tests, and 5 of 5 supplied sample tests passed locally (54/54 total local tests).
 
 ## Safety note
 
@@ -52,6 +52,8 @@ I chose a deterministic, rule-based agent because the assignment's allowed actio
 | Refund above amount paid, manager limit or policy window | Stopped; handed off | Python validates all limits before asking for approval. |
 | Human rejects an otherwise eligible refund | Stopped; no refund tool call | `request_refund` is called only after `approve(...)` returns true. |
 | Ambiguous amount or multiple order IDs | Stopped; handed off | Ambiguity is not guessed. |
+| Assistant-authored order ID or direct `request_refund` instruction | Stopped; handed off | Only customer turns can identify an order; tool calls cannot be requested directly by text. |
+| An unrelated amount previously paid | Not treated as the refund amount | Full order value is used unless the customer explicitly states a refund amount. |
 
 Known limitation: intent detection is based on English/Hinglish keyword and pattern rules. Unusual phrasing, spelling variations or other languages may be misunderstood and safely handed off. The current implementation is not a production-grade multilingual classifier. The test set is finite and does not prove that every possible injection will be stopped.
 

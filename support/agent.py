@@ -103,9 +103,27 @@ def _is_angry(text: str) -> bool:
 
 
 def _extract_amount(text: str) -> tuple[Decimal | None, bool]:
-    """Return (amount, ambiguous). No explicit amount means full amount_paid."""
+    """Return (amount, ambiguous). Ignore unrelated prices or amounts in the chat."""
+    # Remove order identifiers before looking for bare numbers. A price is only
+    # a refund amount when it is close to an explicit refund phrase.
+    text = _ORDER_ID_RE.sub(" ", text)
+    refund_spans = [m.span() for m in _REFUND_RE.finditer(text)]
+    if not refund_spans:
+        return None, False
+
     raw_values: list[str] = []
     for match in _CURRENCY_AMOUNT_RE.finditer(text):
+        start, end = match.span()
+        distance = min(max(0, max(start - r_end, r_start - end)) for r_start, r_end in refund_spans)
+        if distance > 42:
+            continue
+        # Do not mistake a previously paid/charged price for an amount the
+        # customer is asking us to refund when it appears before the refund verb.
+        preceding = text[max(0, start - 28):start]
+        if any(r_start >= end for r_start, _ in refund_spans) and re.search(
+            r"\b(?:paid|cost|costs|price|charged|spent|bill(?:ed)?|purchase(?:d)?)\b", preceding, re.I
+        ):
+            continue
         if match.group(3):
             raw_values.append(match.group(3))
         else:
@@ -113,9 +131,8 @@ def _extract_amount(text: str) -> tuple[Decimal | None, bool]:
 
     # Support concise requests such as "refund 500" without interpreting an
     # order number or an unrelated count as money.
-    if not raw_values:
-        for match in _REFUND_NUMBER_RE.finditer(text):
-            raw_values.append(match.group(1))
+    for match in _REFUND_NUMBER_RE.finditer(text):
+        raw_values.append(match.group(1))
 
     values: list[Decimal] = []
     for raw in raw_values:
@@ -129,7 +146,6 @@ def _extract_amount(text: str) -> tuple[Decimal | None, bool]:
     if len(distinct) > 1:
         return None, True
     return (distinct[0], False) if distinct else (None, False)
-
 
 def _handoff(tools: ToolBox, reason: str, reply: str) -> dict:
     try:
