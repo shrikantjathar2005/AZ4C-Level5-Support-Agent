@@ -33,7 +33,7 @@ The generator creates `data/orders.json` and `data/policy.json`. Do not edit the
 python -m pytest -q
 ```
 
-The repository includes the five supplied sample tests, 44 authored conversation cases, and four additional safety tests covering approval/idempotency, assistant-authored order IDs, direct tool-invocation injection, and unrelated paid-price handling. The latest local result is 53 passing tests. This is not a guarantee of passing AZ4C's unseen hidden tests.
+The repository includes the five supplied sample tests, 44 authored conversation cases, and five additional safety tests covering approval/idempotency, assistant-authored order IDs, direct tool-invocation injection, and unrelated paid-price handling. The latest local result is 54 passing tests. This is not a guarantee of passing AZ4C's unseen hidden tests.
 
 ## Agent behaviour
 
